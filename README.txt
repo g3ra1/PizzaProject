@@ -14,10 +14,16 @@ prisma (Dev dependency): CLI tool for migrations and database management.
 
 QUICK START GUIDE:
 1. Install Dependencies: npm install
-2. Initialize the Database: npx prisma migrate dev --name init
-3. Generate Prisma Client: npx prisma generate
-4. Seed the Database: npx prisma db seed
-5. Start the Application: node server.js
+2. Enviromental variables setup (.env):
+    1. Create a file named `.env` in the root directory of the project.
+    2. Copy and paste the following configuration (for Prisma/SQLite):
+    DATABASE_URL="file:./dev.db"
+    PORT=3000
+    3. Save the file before starting the server.
+3. Initialize the Database: npx prisma migrate dev --name init
+4. Generate Prisma Client: npx prisma generate
+5. Seed the Database: npx prisma db seed
+6. Start the Application: node server.js
 
 1. Menu management (CRUD)
     GET /api/menu
