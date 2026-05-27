@@ -26,7 +26,7 @@ Open the application: Navigate to http://localhost:3000 in your browser.
         "id": 1,
         "name": "Margherita",
         "description": "Tomato sauce, mozzarella, basil",
-        "price": 2500,
+        "price": 2490,
         "category": "pizza",
         "isAvailable": true
     }
@@ -61,8 +61,8 @@ Open the application: Navigate to http://localhost:3000 in your browser.
     "customerName": "John Doe",
     "address": "12 Kiraly Street, Pecs",
     "phone": "06301234567",
-    "items": ["Margherita (2500 Ft)", "Coca-Cola (500 Ft)"],
-    "totalPrice": 3000
+    "items": ["Margherita (2500 Ft)"],
+    "totalPrice": 2490
     }
 
     Returns the success status and the generated order ID:
