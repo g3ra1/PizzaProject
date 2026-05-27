@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papa's pizzeria - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f1f2f6; font-family: 'Segoe UI', sans-serif; }
+        .admin-card { border: none; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark shadow-sm mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-danger" href="index.html"><i class="bi bi-bicycle me-2"></i>Papa's Pizzeria - Admin Page</a>
+            <a class="btn btn-outline-light btn-sm" href="index.html">Back to home page</a>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <div class="row g-4">
+            
+            <div class="col-12 col-lg-4">
+                <div class="card admin-card p-4 bg-white">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-plus-circle me-2 text-success"></i>Add New Item</h5>
+                    <form id="addPizzaForm">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Item name</label>
+                            <input type="text" id="pizzaName" class="form-control" required placeholder="pl. Hawaii">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Description / Toppings</label>
+                            <textarea id="pizzaDesc" class="form-control" rows="3" required placeholder="pl. tomato sauce, ham, pineapple..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Price (Ft)</label>
+                            <input type="number" id="pizzaPrice" class="form-control" min="1" required placeholder="pl. 2800">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Category</label>
+                            <select id="pizzaCategory" class="form-select">
+                                <option value="pizza">Pizza</option>
+                                <option value="desszert">Desszert</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold"><i class="bi bi-check-lg me-1"></i>Save To Database</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-8">
+                <div class="card admin-card p-4 bg-white">
+                    <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-list-ul me-2 text-primary"></i>Current Menu</h5>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Name / Category</th>
+                                    <th>Description</th>
+                                    <th style="width: 150px;">Price (Ft)</th>
+                                    <th class="text-center">Procedure</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminMenuTable">
+                                </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchAdminMenu();
+
+            // 1. Loading items (READ)
+            async function fetchAdminMenu() {
+                try {
+                    const res = await fetch('/api/menu');
+                    const pizzas = await res.json();
+                    renderTable(pizzas);
+                } catch (err) {
+                    console.error("Error loading menu:", err);
+                }
+            }
+
+            function renderTable(pizzas) {
+                const tbody = document.getElementById('adminMenuTable');
+                if (pizzas.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No items in database.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = pizzas.map(pizza => `
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-dark">${pizza.name}</div>
+                            <span class="badge bg-secondary text-uppercase" style="font-size: 0.7rem;">${pizza.category}</span>
+                        </td>
+                        <td class="text-muted small">${pizza.description}</td>
+                        <td>
+                            <div class="input-group input-group-sm">
+                                <input type="number" class="form-control fw-bold text-end" id="price-${pizza.id}" value="${pizza.price}">
+                                <button onclick="updatePrice(${pizza.id})" class="btn btn-outline-primary" title="Refresh Price">
+                                    <i class="bi bi-save"></i>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <button onclick="deletePizza(${pizza.id})" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash3"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            // 2. Adding new item (CREATE)
+            document.getElementById('addPizzaForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const newPizza = {
+                    name: document.getElementById('pizzaName').value,
+                    description: document.getElementById('pizzaDesc').value,
+                    price: parseInt(document.getElementById('pizzaPrice').value),
+                    category: document.getElementById('pizzaCategory').value
+                };
+
+                try {
+                    const res = await fetch('/api/menu', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newPizza)
+                    });
+
+                    if (res.ok) {
+                        alert("Successfully added to database!");
+                        document.getElementById('addPizzaForm').reset();
+                        fetchAdminMenu(); // Táblázat frissítése
+                    }
+                } catch (err) {
+                    alert("Could not save item in database.");
+                }
+            });
+
+            // 3. Updating price (UPDATE)
+            window.updatePrice = async (id) => {
+                const newPrice = parseInt(document.getElementById(`price-${id}`).value);
+                
+                if (isNaN(newPrice) || newPrice <= 0) {
+                    return alert("Add valid price!");
+                }
+
+                try {
+                    const res = await fetch(`/api/menu/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ price: newPrice, isAvailable: true })
+                    });
+
+                    if (res.ok) {
+                        alert("Price changed successfully!");
+                        fetchAdminMenu();
+                    }
+                } catch (err) {
+                    alert("An error occured during modification.");
+                }
+            };
+
+            // 4. Deleting item (DELETE)
+            window.deletePizza = async (id) => {
+                if (!confirm("Are you sure you want to delete the item from the menu?")) return;
+
+                try {
+                    const res = await fetch(`/api/menu/${id}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        alert("Item deleted!");
+                        fetchAdminMenu();
+                    }
+                } catch (err) {
+                    alert("An error occured during deletion.");
+                }
+            };
+        });
+    </script>
+</body>
+</html>

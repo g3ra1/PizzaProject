@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papa's Pizzeria - Order</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', sans-serif; }
+        .hero { background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=1000') no-repeat center center; background-size: cover; color: white; padding: 60px 0; border-radius: 0 0 20px 20px; }
+        .pizza-card { border: none; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: 0.3s; }
+        .pizza-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .btn-pizza { background-color: #ff4757; color: white; border: none; }
+        .btn-pizza:hover { background-color: #e84118; color: white; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-light bg-white shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-danger" href="#"><i class="bi bi-bicycle me-2"></i>Papa's Pizzeria</a>
+            <button class="btn btn-outline-dark position-relative rounded-pill px-4" data-bs-toggle="modal" data-bs-target="#cartModal">
+                <i class="bi bi-cart3 me-1"></i> Cart
+                <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero text-center mb-5">
+        <h1 class="display-4 fw-bold">Fresh pizza straight from Papa</h1>
+        <p class="lead">Fresh and hot pies in under 20 minutes!</p>
+    </header>
+
+    <div class="container mb-5">
+        <h3 class="fw-bold mb-4">Menu</h3>
+        <div class="row g-4" id="menuGrid">
+            </div>
+    </div>
+
+    <div class="modal fade" id="cartModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Contents of cart</h5>
+                    <button type="button" class="btn-close" data-bs-shadow="none" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="list-group mb-3" id="cartItemsList">
+                        <li class="list-group-item text-muted text-center py-3">Your cart is empty.</li>
+                    </ul>
+                    <div class="d-flex justify-content-between fw-bold fs-5 mb-4">
+                        <span>Total:</span>
+                        <span id="cartTotalSum">0 Ft</span>
+                    </div>
+
+                    <form id="orderForm">
+                        <h6 class="fw-bold mb-3 border-bottom pb-2">Address info</h6>
+                        <div class="mb-3">
+                            <label class="form-label small">Name</label>
+                            <input type="text" id="custName" class="form-習慣 form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Address</label>
+                            <input type="text" id="custAddress" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small">Phone number</label>
+                            <input type="tel" id="custPhone" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-pizza w-100 py-2 fw-bold mt-2">Order submitted</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let cart = []; // Storing pizzas added to cart here
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchMenu();
+
+            // 1. menu query from backend
+            async function fetchMenu() {
+                try {
+                    const res = await fetch('/api/menu');
+                    const pizzas = await res.json();
+                    renderMenu(pizzas);
+                } catch (err) {
+                    document.getElementById('menuGrid').innerHTML = '<p class="text-danger">An error occured during loading the menu.</p>';
+                }
+            }
+
+            // 2. Displaying pizzas on the site
+            function renderMenu(pizzas) {
+                const grid = document.getElementById('menuGrid');
+                if(pizzas.length === 0) {
+                    grid.innerHTML = '<p class="text-muted">There are no available items at the moment. (Please check back later or add them via the admin panel!)</p>';
+                    return;
+                }
+
+                grid.innerHTML = pizzas.map(pizza => `
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card pizza-card h-100">
+                            <div class="card-body p-4 d-flex flex-column justify-content-between">
+                                <div>
+                                    <span class="badge bg-light text-dark border mb-2 text-uppercase">${pizza.category}</span>
+                                    <h5 class="fw-bold text-dark mb-2">${pizza.name}</h5>
+                                    <p class="text-muted small">${pizza.description}</p>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-4">
+                                    <span class="fw-bold fs-5 text-dark">${pizza.price.toLocaleString()} Ft</span>
+                                    <button onclick="addToCart('${pizza.name}', ${pizza.price})" class="btn btn-pizza btn-sm px-3 rounded-3">Kosárba</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // 3. Submitting order (Sending form to backend)
+            document.getElementById('orderForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if(cart.length === 0) {
+                    alert("Your basket is empty!");
+                    return;
+                }
+
+                const orderData = {
+                    customerName: document.getElementById('custName').value,
+                    address: document.getElementById('custAddress').value,
+                    phone: document.getElementById('custPhone').value,
+                    items: cart.map(i => `${i.name} (${i.price} Ft)`),
+                    totalPrice: cart.reduce((sum, item) => sum + item.price, 0)
+                };
+
+                try {
+                    const res = await fetch('/api/orders', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(orderData)
+                    });
+                    const result = await res.json();
+                    
+                    if(result.success) {
+                        alert(`Thank you for your order. Order number: #${result.orderId}`);
+                        cart = []; // Kosár ürítése
+                        updateCartUI();
+                        bootstrap.Modal.getInstance(document.getElementById('cartModal')).hide();
+                        document.getElementById('orderForm').reset();
+                    }
+                } catch (err) {
+                    alert("An error occured during the order.");
+                }
+            });
+        });
+
+        // Cart managing global functions
+        window.addToCart = (name, price) => {
+            cart.push({ name, price });
+            updateCartUI();
+        };
+
+        function updateCartUI() {
+            // Updating number of orders in cart
+            document.getElementById('cartCount').textContent = cart.length;
+
+            // Updating cart window list
+            const list = document.getElementById('cartItemsList');
+            const totalSumSpan = document.getElementById('cartTotalSum');
+
+            if (cart.length === 0) {
+                list.innerHTML = '<li class="list-group-item text-muted text-center py-3">The cart is empty.</li>';
+                totalSumSpan.textContent = '0 Ft';
+                return;
+            }
+
+            list.innerHTML = cart.map((item, index) => `
+                <li class="list-group-item d-flex justify-content-between align-items-center small">
+                    <span>🍕 ${item.name}</span>
+                    <span class="fw-bold">${item.price.toLocaleString()} Ft</span>
+                </li>
+            `).join('');
+
+            const total = cart.reduce((sum, item) => sum + item.price, 0);
+            totalSumSpan.textContent = `${total.toLocaleString()} Ft`;
+        }
+    </script>
+</body>
+</html>
