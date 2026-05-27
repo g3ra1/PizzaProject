@@ -7,14 +7,28 @@ Database: SQLite (Serverless, runs out of the local dev.db file)
 Operating System: Windows, macOS, or Linux
 Browser: Any modern web browser (Chrome, Firefox, Edge, Safari)
 
+Dependencies required:
 express: Web framework for routing and handling requests.
 @prisma/client: Query builder used to interact with the database.
 prisma (Dev dependency): CLI tool for migrations and database management.
 
 QUICK START GUIDE:
-Install dependencies: npm Install
+Install dependencies: npm install
+
 Run database migrations: npx prisma migrate dev --name init
+
+ENVIRONMENT VARIABLES SETUP (.env):
+1. Create a file named `.env` in the root directory of the project.
+
+2. Copy and paste the following configuration (for Prisma/SQLite):
+
+   DATABASE_URL="file:./dev.db"
+   PORT=3000
+
+3. Save the file before starting the server.
+
 Start the server: node server.js
+
 Open the application: Navigate to http://localhost:3000 in your browser.
 
 1. Menu management (CRUD)
