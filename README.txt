@@ -1,5 +1,22 @@
 Papa's Pizzeria - API endpoints
 These are the backend API endpoints written in server.js and used by the frontend(app.js).
+
+SYSTEM REQUIREMENTS
+Runtime Environment: Node.js (v18.x or higher) + npm
+Database: SQLite (Serverless, runs out of the local dev.db file)
+Operating System: Windows, macOS, or Linux
+Browser: Any modern web browser (Chrome, Firefox, Edge, Safari)
+
+express: Web framework for routing and handling requests.
+@prisma/client: Query builder used to interact with the database.
+prisma (Dev dependency): CLI tool for migrations and database management.
+
+QUICK START GUIDE:
+Install dependencies: npm Install
+Run database migrations: npx prisma migrate dev --name init
+Start the server: node server.js
+Open the application: Navigate to http://localhost:3000 in your browser.
+
 1. Menu management (CRUD)
     GET /api/menu
     This lists all available items on the homepage.
