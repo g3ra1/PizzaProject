@@ -75,19 +75,3 @@ Open the application: Navigate to http://localhost:3000 in your browser.
     If something goes wrong, the server returns these standard HTTP status codes:
     -400: Sent back if any required fields are missing during POST requests.
     -500: Send back if a database error occurs while running Prisma.
-
-SYSTEM REQUIREMENTS
-Runtime Environment: Node.js (v18.x or higher) + npm
-Database: SQLite (Serverless, runs out of the local dev.db file)
-Operating System: Windows, macOS, or Linux
-Browser: Any modern web browser (Chrome, Firefox, Edge, Safari)
-
-express: Web framework for routing and handling requests.
-@prisma/client: Query builder used to interact with the database.
-prisma (Dev dependency): CLI tool for migrations and database management.
-
-QUICK START GUIDE:
-Install dependencies: npm Install
-Run database migrations: npx prisma migrate dev --name init
-Start the server: node server.js
-Open the application: Navigate to http://localhost:3000 in your browser.
